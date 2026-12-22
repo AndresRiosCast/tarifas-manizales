@@ -1,4 +1,4 @@
-const CACHE = "tarifas-manizales-v1";
+const CACHE = "tarifas-manizales-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -35,7 +35,22 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
+  const request = event.request;
+  const isNavigation = request.mode === "navigate";
+  const isAppShell = /\/(app\.js|styles\.css|index\.html|manifest\.json)$/.test(new URL(request.url).pathname);
+
+  if (isNavigation || isAppShell) {
+    event.respondWith(
+      fetch(request)
+        .then(async (response) => {
+          const cache = await caches.open(CACHE);
+          cache.put(request, response.clone());
+          return response;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  event.respondWith(caches.match(request).then((cached) => cached || fetch(request)));
 });

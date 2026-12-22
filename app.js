@@ -204,15 +204,26 @@ locationButton.addEventListener("click", () => {
   }
 
   locationStatus.textContent = "Obteniendo ubicación...";
+  if (navigator.permissions?.query) {
+    navigator.permissions.query({ name: "geolocation" }).then((permission) => {
+      if (permission.state === "denied") {
+        locationStatus.textContent = "Ubicación bloqueada. Actívala en Chrome: sitio actual → Permisos → Ubicación.";
+      }
+    }).catch(() => {});
+  }
   navigator.geolocation.getCurrentPosition(
     (position) => {
       locationStatus.textContent = `Coordenadas obtenidas: ${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)}. Traduciendo ubicación...`;
       reverseGeocode(position);
     },
     (error) => {
-      locationStatus.textContent = error.code === 1
-        ? "Permiso de ubicación denegado. Usa la selección manual."
-        : "No fue posible obtener la ubicación. Usa la selección manual.";
+      if (error.code === 1) {
+        locationStatus.textContent = "Permiso de ubicación denegado o bloqueado. En Chrome abre el candado/información del sitio → Permisos → Ubicación → Permitir.";
+      } else if (error.code === 2) {
+        locationStatus.textContent = "El teléfono no pudo obtener ubicación. Activa Servicios de ubicación/GPS y vuelve a intentar.";
+      } else {
+        locationStatus.textContent = "La solicitud de ubicación tardó demasiado. Activa GPS/ubicación y vuelve a intentar.";
+      }
     },
     { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
   );
