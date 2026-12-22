@@ -10,6 +10,9 @@ const locationDiagnostics = document.querySelector("#location-diagnostics");
 const locationSuggestion = document.querySelector("#location-suggestion");
 const locationSuggestionText = document.querySelector("#location-suggestion-text");
 const useLocationOrigin = document.querySelector("#use-location-origin");
+const locationMapCard = document.querySelector("#location-map-card");
+const locationMap = document.querySelector("#location-map");
+const locationMapStatus = document.querySelector("#location-map-status");
 const activeOrigin = document.querySelector("#active-origin");
 
 let tables = [];
@@ -158,43 +161,18 @@ destinationInput.addEventListener("keydown", (event) => {
 });
 consultButton.addEventListener("click", consult);
 
-async function reverseGeocode(position) {
+function showLocationOnMap(position) {
   const { latitude, longitude } = position.coords;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const response = await fetch(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=es`,
-      { signal: controller.signal }
-    );
-    if (!response.ok) throw new Error("El servicio de ubicación no respondió");
-    const place = await response.json();
-    const candidates = [
-      place.locality,
-      place.localityInfo?.administrative?.map((item) => item.name)
-    ].flat().filter(Boolean);
-    const origins = [...originSelect.options].map((option) => option.value).filter(Boolean);
-    const normalizedCandidates = candidates.map(normalize).filter(Boolean);
-    const exactMatch = origins.find((origin) =>
-      origin.split(" - ").some((part) =>
-        normalizedCandidates.includes(normalize(part))
-      ) || normalizedCandidates.includes(normalize(origin))
-    );
-
-    suggestedLocationOrigin = exactMatch || "";
-    locationSuggestion.hidden = !exactMatch;
-    if (exactMatch) {
-      locationSuggestionText.textContent = `Sugerencia: ${exactMatch}. Confirma que corresponde a tu ubicación; no se aplicará automáticamente.`;
-      locationStatus.textContent = `Coordenadas: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}. Zona del geocodificador: ${candidates.slice(0, 3).join(", ") || "no disponible"}.`;
-    } else {
-      locationSuggestionText.textContent = "";
-      locationStatus.textContent = `Coordenadas: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}. Zona del geocodificador: ${candidates.slice(0, 3).join(", ") || "no disponible"}; no coincide de forma segura con una tabla. Selecciona el origen manualmente.`;
-    }
-  } catch (error) {
-    locationStatus.textContent = "Sin Internet o sin servicio de ubicación disponible. Selecciona el origen manualmente.";
-  } finally {
-    clearTimeout(timeout);
-  }
+  const delta = 0.012;
+  const bbox = `${longitude - delta},${latitude - delta},${longitude + delta},${latitude + delta}`;
+  locationMap.src = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${latitude},${longitude}`;
+  locationMapCard.hidden = false;
+  locationMapStatus.textContent =
+    `Tu ubicación reportada: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}. Contrástala con el mapa y tu posición real; no se asignó barrio automáticamente.`;
+  locationStatus.textContent =
+    `Coordenadas obtenidas: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}. El mapa requiere Internet; no hay límites barriales descargados.`;
+  locationSuggestion.hidden = true;
+  suggestedLocationOrigin = "";
 }
 
 useLocationOrigin.addEventListener("click", () => {
@@ -235,8 +213,7 @@ locationButton.addEventListener("click", () => {
     (position) => {
       responded = true;
       clearTimeout(watchdog);
-      locationStatus.textContent = `Coordenadas obtenidas: ${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)}. Traduciendo ubicación...`;
-      reverseGeocode(position);
+      showLocationOnMap(position);
     },
     (error) => {
       responded = true;

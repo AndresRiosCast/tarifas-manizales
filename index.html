@@ -35,6 +35,10 @@
       <p id="active-origin" class="active-origin">Origen actual: sin detectar</p>
       <button id="location" class="secondary location-inline" type="button">Detectar origen por ubicación</button>
       <p id="location-status" class="location-status" role="status"></p>
+      <div id="location-map-card" class="location-map-card" hidden>
+        <p id="location-map-status"></p>
+        <iframe id="location-map" title="Mapa de Manizales con tu ubicación" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
       <div id="location-suggestion" class="location-suggestion" hidden>
         <p id="location-suggestion-text"></p>
         <button id="use-location-origin" class="secondary" type="button">Usar este origen detectado</button>

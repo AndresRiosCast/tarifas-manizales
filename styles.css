@@ -97,3 +97,6 @@ button:disabled { opacity: .55; cursor: wait; }
 .location-settings a { color: #175239; font-weight: 800; }
 .location-suggestion { border: 1px solid #d0a85a; background: #fff8e8; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
 .location-suggestion[hidden] { display: none; }
+.location-map-card { margin-top: 10px; }
+.location-map-card[hidden] { display: none; }
+.location-map-card iframe { width: 100%; height: 340px; border: 1px solid #cad8d0; border-radius: 10px; }
