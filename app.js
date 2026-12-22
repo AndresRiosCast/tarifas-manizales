@@ -7,11 +7,15 @@ const locationButton = document.querySelector("#location");
 const locationStatus = document.querySelector("#location-status");
 const locationSettings = document.querySelector("#location-settings");
 const locationDiagnostics = document.querySelector("#location-diagnostics");
+const locationSuggestion = document.querySelector("#location-suggestion");
+const locationSuggestionText = document.querySelector("#location-suggestion-text");
+const useLocationOrigin = document.querySelector("#use-location-origin");
 const activeOrigin = document.querySelector("#active-origin");
 
 let tables = [];
 let destinations = [];
 let suspiciousIds = new Set();
+let suggestedLocationOrigin = "";
 
 const normalize = (value) => value
   .normalize("NFD")
@@ -167,37 +171,39 @@ async function reverseGeocode(position) {
     const place = await response.json();
     const candidates = [
       place.locality,
-      place.principalSubdivision,
-      place.city,
       place.localityInfo?.administrative?.map((item) => item.name)
     ].flat().filter(Boolean);
     const origins = [...originSelect.options].map((option) => option.value).filter(Boolean);
-    const match = origins.find((origin) => {
-      const normalizedOrigin = normalize(origin);
-      return candidates.some((candidate) => {
-        const normalizedCandidate = normalize(candidate);
-        return normalizedCandidate === normalizedOrigin ||
-          normalizedCandidate.includes(normalizedOrigin) ||
-          normalizedOrigin.includes(normalizedCandidate);
-      });
-    });
+    const normalizedCandidates = candidates.map(normalize).filter(Boolean);
+    const exactMatch = origins.find((origin) =>
+      origin.split(" - ").some((part) =>
+        normalizedCandidates.includes(normalize(part))
+      ) || normalizedCandidates.includes(normalize(origin))
+    );
 
-    if (match) {
-      originSelect.value = match;
-      setActiveOrigin(match);
-      localStorage.setItem("tarifas-origin", match);
-      locationStatus.textContent = "Origen detectado. Puedes cambiarlo manualmente.";
+    suggestedLocationOrigin = exactMatch || "";
+    locationSuggestion.hidden = !exactMatch;
+    if (exactMatch) {
+      locationSuggestionText.textContent = `Sugerencia: ${exactMatch}. Confirma que corresponde a tu ubicación; no se aplicará automáticamente.`;
+      locationStatus.textContent = `Coordenadas: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}. Zona del geocodificador: ${candidates.slice(0, 3).join(", ") || "no disponible"}.`;
     } else {
-      setActiveOrigin("");
-      locationStatus.textContent = `Coordenadas obtenidas. Zona encontrada: ${candidates.filter(Boolean).slice(0, 3).join(", ") || "no disponible"}; no coincide de forma segura con una tabla. Selecciona el origen manualmente.`;
+      locationSuggestionText.textContent = "";
+      locationStatus.textContent = `Coordenadas: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}. Zona del geocodificador: ${candidates.slice(0, 3).join(", ") || "no disponible"}; no coincide de forma segura con una tabla. Selecciona el origen manualmente.`;
     }
   } catch (error) {
-    setActiveOrigin("");
     locationStatus.textContent = "Sin Internet o sin servicio de ubicación disponible. Selecciona el origen manualmente.";
   } finally {
     clearTimeout(timeout);
   }
 }
+
+useLocationOrigin.addEventListener("click", () => {
+  if (!suggestedLocationOrigin) return;
+  originSelect.value = suggestedLocationOrigin;
+  setActiveOrigin(suggestedLocationOrigin);
+  localStorage.setItem("tarifas-origin", suggestedLocationOrigin);
+  locationStatus.textContent = "Origen confirmado manualmente. Puedes cambiarlo en la selección.";
+});
 
 locationButton.addEventListener("click", () => {
   if (!navigator.geolocation) {
@@ -206,6 +212,8 @@ locationButton.addEventListener("click", () => {
     return;
   }
 
+  suggestedLocationOrigin = "";
+  locationSuggestion.hidden = true;
   locationStatus.textContent = "Obteniendo ubicación...";
   locationDiagnostics.textContent =
     `Diagnóstico: HTTPS=${window.isSecureContext ? "sí" : "no"}; geolocalización=${"geolocation" in navigator ? "disponible" : "no disponible"}; modo=${matchMedia("(display-mode: standalone)").matches ? "app instalada" : "navegador"}.`;

@@ -35,6 +35,10 @@
       <p id="active-origin" class="active-origin">Origen actual: sin detectar</p>
       <button id="location" class="secondary location-inline" type="button">Detectar origen por ubicación</button>
       <p id="location-status" class="location-status" role="status"></p>
+      <div id="location-suggestion" class="location-suggestion" hidden>
+        <p id="location-suggestion-text"></p>
+        <button id="use-location-origin" class="secondary" type="button">Usar este origen detectado</button>
+      </div>
       <div id="location-settings" class="location-settings" hidden>
         <a href="intent:#Intent;action=android.settings.LOCATION_SOURCE_SETTINGS;end">Abrir ajustes de ubicación del teléfono</a>
         <a href="intent:#Intent;action=android.settings.APPLICATION_DETAILS_SETTINGS;data=package:com.android.chrome;end">Abrir permisos de Chrome</a>
