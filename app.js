@@ -233,5 +233,13 @@ locationButton.addEventListener("click", () => {
 loadData();
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("sw.js");
+      await registration.update();
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
+      }
+    } catch (error) {}
+  });
 }

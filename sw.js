@@ -1,4 +1,4 @@
-const CACHE = "tarifas-manizales-v5";
+const CACHE = "tarifas-manizales-v6";
 const ASSETS = [
   "./",
   "./index.html",
