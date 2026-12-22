@@ -20,7 +20,6 @@ let destinations = [];
 let suspiciousIds = new Set();
 let suggestedLocationOrigin = "";
 const APP_ORIGIN_MIGRATION = "tarifas-origin-migration-v8";
-const APP_ORIGIN_MIGRATION = "tarifas-origin-migration-v8";
 
 const normalize = (value) => value
   .normalize("NFD")
@@ -67,10 +66,6 @@ async function loadData() {
       originSelect.add(new Option(origin, origin));
     });
 
-    if (localStorage.getItem(APP_ORIGIN_MIGRATION) !== "1") {
-      localStorage.removeItem("tarifas-origin");
-      localStorage.setItem(APP_ORIGIN_MIGRATION, "1");
-    }
     if (localStorage.getItem(APP_ORIGIN_MIGRATION) !== "1") {
       localStorage.removeItem("tarifas-origin");
       localStorage.setItem(APP_ORIGIN_MIGRATION, "1");
