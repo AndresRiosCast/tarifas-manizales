@@ -5,6 +5,8 @@ const consultButton = document.querySelector("#consult");
 const result = document.querySelector("#result");
 const locationButton = document.querySelector("#location");
 const locationStatus = document.querySelector("#location-status");
+const locationSettings = document.querySelector("#location-settings");
+const locationDiagnostics = document.querySelector("#location-diagnostics");
 const activeOrigin = document.querySelector("#active-origin");
 
 let tables = [];
@@ -200,10 +202,20 @@ async function reverseGeocode(position) {
 locationButton.addEventListener("click", () => {
   if (!navigator.geolocation) {
     locationStatus.textContent = "Este dispositivo no ofrece GPS.";
+    locationSettings.hidden = false;
     return;
   }
 
   locationStatus.textContent = "Obteniendo ubicación...";
+  locationDiagnostics.textContent =
+    `Diagnóstico: HTTPS=${window.isSecureContext ? "sí" : "no"}; geolocalización=${"geolocation" in navigator ? "disponible" : "no disponible"}; modo=${matchMedia("(display-mode: standalone)").matches ? "app instalada" : "navegador"}.`;
+  locationSettings.hidden = false;
+  let responded = false;
+  const watchdog = setTimeout(() => {
+    if (!responded) {
+      locationStatus.textContent = "La solicitud no respondió. Comprueba permisos/ubicación del teléfono o abre esta app en Chrome.";
+    }
+  }, 12000);
   if (navigator.permissions?.query) {
     navigator.permissions.query({ name: "geolocation" }).then((permission) => {
       if (permission.state === "denied") {
@@ -213,10 +225,14 @@ locationButton.addEventListener("click", () => {
   }
   navigator.geolocation.getCurrentPosition(
     (position) => {
+      responded = true;
+      clearTimeout(watchdog);
       locationStatus.textContent = `Coordenadas obtenidas: ${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)}. Traduciendo ubicación...`;
       reverseGeocode(position);
     },
     (error) => {
+      responded = true;
+      clearTimeout(watchdog);
       if (error.code === 1) {
         locationStatus.textContent = "Permiso de ubicación denegado o bloqueado. En Chrome abre el candado/información del sitio → Permisos → Ubicación → Permitir.";
       } else if (error.code === 2) {

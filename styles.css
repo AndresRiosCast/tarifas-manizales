@@ -91,3 +91,7 @@ button:disabled { opacity: .55; cursor: wait; }
 .manual-origin label { margin-top: 12px; }
 .active-origin { margin: 14px 0 8px; font-weight: 800; }
 .location-inline { width: 100%; }
+
+.location-settings { display: grid; gap: 8px; margin-top: 8px; }
+.location-settings[hidden] { display: none; }
+.location-settings a { color: #175239; font-weight: 800; }
