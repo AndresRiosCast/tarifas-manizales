@@ -1,0 +1,18 @@
+{
+  "name": "Tarifas de domicilio Manizales",
+  "short_name": "Tarifas",
+  "description": "Consulta offline de tarifas de domicilio entre barrios de Manizales",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf3ef",
+  "theme_color": "#12372a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

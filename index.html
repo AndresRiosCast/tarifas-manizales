@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12372a">
+  <meta name="description" content="Consulta offline de tarifas de domicilio entre barrios de Manizales">
+  <title>Tarifas Manizales</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="eyebrow">Manizales</p>
+      <h1>Tarifas de domicilio</h1>
+      <p class="subtitle">Consulta offline. Solo se muestran precios validados por coincidencia OCR.</p>
+    </header>
+
+    <section class="card" aria-labelledby="consulta-title">
+      <h2 id="consulta-title">Consultar tarifa</h2>
+      <label for="destination">Barrio de destino</label>
+      <input id="destination" list="destinations" placeholder="Escribe o elige un barrio" autocomplete="off" disabled>
+      <datalist id="destinations"></datalist>
+
+      <details class="manual-origin">
+        <summary>Origen (manual si no hay Internet o GPS)</summary>
+        <label for="origin">Barrio de origen</label>
+        <select id="origin" disabled>
+          <option value="">Cargando...</option>
+        </select>
+      </details>
+
+      <p id="active-origin" class="active-origin">Origen actual: sin detectar</p>
+      <button id="location" class="secondary location-inline" type="button">Detectar origen por ubicación</button>
+      <p id="location-status" class="location-status" role="status"></p>
+
+      <button id="consult" class="primary" type="button" disabled>Consultar precio</button>
+      <div id="result" class="result" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card legend" aria-label="Estado de los precios">
+      <h2>Estado de los precios</h2>
+      <p><span class="dot confirmed-dot"></span> Confirmado por coincidencia OCR.</p>
+      <p><span class="dot manual-dot"></span> Lectura visual: conviene verificarla en la tabla.</p>
+      <p><span class="dot suspicious-dot"></span> Sospechoso por lectura OCR anómala.</p>
+      <p><span class="dot pending-dot"></span> Sin dato confirmado; requiere revisión manual.</p>
+    </section>
+
+    <p class="notice">Sin Internet se puede usar el origen manual. La detección por GPS puede requerir Internet para traducir coordenadas a barrio.</p>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>
