@@ -1,4 +1,4 @@
-const CACHE = "tarifas-manizales-v6";
+const CACHE = "tarifas-manizales-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,7 +20,7 @@ self.addEventListener("install", (event) => {
         `./tables/${encodeURIComponent(table.package)}/${encodeURIComponent(table.sourceImage)}`
       );
       await cache.addAll([...new Set(tableUrls)]);
-    })
+    }).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -31,6 +31,10 @@ self.addEventListener("activate", (event) => {
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("fetch", (event) => {

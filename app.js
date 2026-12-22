@@ -237,9 +237,7 @@ if ("serviceWorker" in navigator) {
     try {
       const registration = await navigator.serviceWorker.register("sw.js");
       await registration.update();
-      if (navigator.serviceWorker.controller) {
-        navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
-      }
+      if (registration.waiting) registration.waiting.postMessage("SKIP_WAITING");
     } catch (error) {}
   });
 }

@@ -5,10 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#12372a">
   <meta name="description" content="Consulta offline de tarifas de domicilio entre barrios de Manizales">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Tarifas Manizales</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json?v=7">
+  <link rel="icon" href="icon.svg?v=7" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=7">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!sessionStorage.getItem("tarifas-sw-reloaded-v7")) {
+          sessionStorage.setItem("tarifas-sw-reloaded-v7", "1");
+          window.location.reload();
+        }
+      });
+    }
+  </script>
 </head>
 <body>
   <main class="app">
@@ -63,6 +76,6 @@
 
     <p class="notice">Sin Internet se puede usar el origen manual. La detección por GPS puede requerir Internet para traducir coordenadas a barrio.</p>
   </main>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=7" defer></script>
 </body>
 </html>
